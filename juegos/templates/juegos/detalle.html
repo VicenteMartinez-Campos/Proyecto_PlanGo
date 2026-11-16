@@ -1,0 +1,15 @@
+{# juegos\templates\juegos\inicio.html #}
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>{% block titulo %}Mis videojuegos{% endblock %}</title>
+    </head>
+    <body>
+        <header>
+            <a href="{% url='catalogo.html' %}">Volver</a>
+        </header>
+        <main>
+            {% block contenido %}{% endblock %}
+        </main>
+    </body>
+</html>

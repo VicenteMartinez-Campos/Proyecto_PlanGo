@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="es">
+    <head>
+        <meta charset="UTF-8">
+        <title>{{ titulo }}</title>
+    </head>
+    <body>
+        <h1>{{ titulo }}</h1>
+        <p>{{ mensaje }}</p>
+
+        {% for plan in planes %}
+            <article>
+                <h2>{{ plan.nombre }}</h2>
+                
+                <p>Fecha: {{ plan.fecha }}</p>
+
+                <p>Hora: {{ plan.hora }}</p>
+            </article>
+
+            {% if plan.estrellas == 5 %}
+                <p>Actividad popular</p>
+            {% elif plan.estrellas == 4 %}
+                <p>Actividad recomendada</p>
+            {% else %}
+                <p>Descubre esta actividad</p>
+            {% endif %}
+        {% endfor %}
+
+        <a>Puntuacion media: {{ media }}</a>
+    </body>
+</html>
