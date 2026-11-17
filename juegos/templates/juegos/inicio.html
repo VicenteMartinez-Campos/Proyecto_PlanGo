@@ -10,11 +10,11 @@
 
         {% for plan in planes %}
             <article>
-                <h2>{{ plan.nombre }}</h2>
+                <h2 >{{ plan.nombre }}</h2>
+
+                <p>Ubicación: {{ plan.ubicacion }}</p>
                 
                 <p>Fecha: {{ plan.fecha }}</p>
-
-                <p>Hora: {{ plan.hora }}</p>
             </article>
 
             {% if plan.estrellas == 5 %}
@@ -24,6 +24,8 @@
             {% else %}
                 <p>Descubre esta actividad</p>
             {% endif %}
+
+            <a href="{% url 'detalle' plan.id %}">Ver detalles</a>
         {% endfor %}
 
         <a>Puntuacion media: {{ media }}</a>

@@ -1,15 +1,21 @@
 {# juegos\templates\juegos\inicio.html #}
 <!DOCTYPE html>
-<html>
+<html lang="es">
     <head>
-        <title>{% block titulo %}Mis videojuegos{% endblock %}</title>
+        <meta charset="UTF-8">
+        <title>{{ plan.nombre }}</title>
     </head>
     <body>
-        <header>
-            <a href="{% url='catalogo.html' %}">Volver</a>
-        </header>
-        <main>
-            {% block contenido %}{% endblock %}
-        </main>
+        <h1>{{ plan.nombre }}</h1>
+        <p>{{ plan.descripcion }}</p>
+
+        <p>Ubicación: {{ plan.ubicacion }}</p>
+                
+        <p>Fecha: {{ plan.fecha }}</p>
+        <p>Hora: {{ plan.hora }}</p>
+
+        <p>Puntuación: {{ plan.estrellas }}</p>
+
+        <a href="{% url 'inicio' %}">Volver</a>
     </body>
 </html>
