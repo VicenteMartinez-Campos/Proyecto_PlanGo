@@ -4,6 +4,8 @@
     <head>
         <meta charset="UTF-8">
         <title>{{ plan.nombre }}</title>
+        {% load static %}
+        <link rel="stylesheet" href="{% static 'juegos/css/estilos_detalle.css' %}">
     </head>
     <body>
         <h1>{{ plan.nombre }}</h1>
@@ -14,7 +16,7 @@
         <p>Fecha: {{ plan.fecha }}</p>
         <p>Hora: {{ plan.hora }}</p>
 
-        <p>Puntuación: {{ plan.estrellas }}</p>
+        <p>Puntuación: {{ plan.estrellas }}/10</p>
 
         <a href="{% url 'inicio' %}">Volver</a>
     </body>

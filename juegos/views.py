@@ -12,7 +12,7 @@ PLANES = [
             "ubicacion": "Toledo",
             "fecha": "21-03-2027",
             "hora": "13:30",
-            "estrellas": 5
+            "estrellas": 8
         },
         {
             "id": 2,
@@ -23,7 +23,7 @@ PLANES = [
             "ubicacion": "Cuenca",
             "fecha": "03-10-2027",
             "hora": "17:00",
-            "estrellas": 4
+            "estrellas": 6
         },
         {
             "id": 3,
@@ -35,7 +35,7 @@ PLANES = [
             "ubicacion": "Alcalá del Júcar",
             "fecha": "20-02-2027",
             "hora": "13:30",
-            "estrellas": 3
+            "estrellas": 4
         }
     ]
 

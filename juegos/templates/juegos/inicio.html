@@ -3,6 +3,8 @@
     <head>
         <meta charset="UTF-8">
         <title>{{ titulo }}</title>
+        {% load static %}
+        <link rel="stylesheet" href="{% static 'juegos/css/estilos_inicio.css' %}">
     </head>
     <body>
         <h1>{{ titulo }}</h1>
@@ -17,9 +19,9 @@
                 <p>Fecha: {{ plan.fecha }}</p>
             </article>
 
-            {% if plan.estrellas == 5 %}
+            {% if plan.estrellas >= 8 %}
                 <p>Actividad popular</p>
-            {% elif plan.estrellas == 4 %}
+            {% elif plan.estrellas >= 5 %}
                 <p>Actividad recomendada</p>
             {% else %}
                 <p>Descubre esta actividad</p>
