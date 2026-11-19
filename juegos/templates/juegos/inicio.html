@@ -17,17 +17,17 @@
                 <p>Ubicación: {{ plan.ubicacion }}</p>
                 
                 <p>Fecha: {{ plan.fecha }}</p>
+
+                {% if plan.estrellas >= 8 %}
+                    <p>Actividad popular</p>
+                {% elif plan.estrellas >= 5 %}
+                    <p>Actividad recomendada</p>
+                {% else %}
+                    <p>Descubre esta actividad</p>
+                {% endif %}
+
+                <a href="{% url 'detalle' plan.id %}">Ver detalles</a>
             </article>
-
-            {% if plan.estrellas >= 8 %}
-                <p>Actividad popular</p>
-            {% elif plan.estrellas >= 5 %}
-                <p>Actividad recomendada</p>
-            {% else %}
-                <p>Descubre esta actividad</p>
-            {% endif %}
-
-            <a href="{% url 'detalle' plan.id %}">Ver detalles</a>
         {% endfor %}
 
         <a>Puntuacion media: {{ media }}</a>

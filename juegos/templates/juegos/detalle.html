@@ -8,16 +8,19 @@
         <link rel="stylesheet" href="{% static 'juegos/css/estilos_detalle.css' %}">
     </head>
     <body>
-        <h1>{{ plan.nombre }}</h1>
-        <p>{{ plan.descripcion }}</p>
+        <main>
+            <h1>{{ plan.nombre }}</h1>
+            <div class="horario">
+                <p><strong>Ubicación:</strong> {{ plan.ubicacion }}</p>    
+                <p><strong>Fecha:</strong> {{ plan.fecha }}</p>
+                <p><strong>Hora:</strong> {{ plan.hora }}</p>
+            </div>
+            <p class="valoracion"><strong>Valoración:</strong> {{ plan.estrellas }} / 10</p>
+            <br>
+            <h2>DESCRIPCIÓN</h2>
+            <p>{{ plan.descripcion }}</p>
 
-        <p>Ubicación: {{ plan.ubicacion }}</p>
-                
-        <p>Fecha: {{ plan.fecha }}</p>
-        <p>Hora: {{ plan.hora }}</p>
-
-        <p>Puntuación: {{ plan.estrellas }}/10</p>
-
-        <a href="{% url 'inicio' %}">Volver</a>
+            <a href="{% url 'inicio' %}">Volver</a>
+        </main>
     </body>
 </html>
