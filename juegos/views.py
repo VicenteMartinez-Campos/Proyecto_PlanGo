@@ -1,10 +1,19 @@
-from django.shortcuts import render
+from django.shortcuts import render, redirect
 from django.http import Http404
+
+CATEGORIAS = [
+    "Cultura",
+    "Deporte",
+    "Gastronomía",
+    "Música",
+    "Videojuegos",
+]
 
 PLANES = [
         {
             "id": 1,
             "nombre": "Tour a pie",
+            "categoria": "Cultura",
             "descripcion": "La guía de audio es un compañero móvil conveniente para explorar "
                 "la ciudad en un tiempo limitado. Esta ruta a través del histórico pueblo de Toledo "
                 "debería llevar entre dos y tres horas. Un mapa GPS te guiará, "
@@ -12,22 +21,24 @@ PLANES = [
             "ubicacion": "Toledo",
             "fecha": "21-03-2027",
             "hora": "13:30",
-            "estrellas": 8
+            "puntuacion": 8
         },
         {
             "id": 2,
             "nombre": "Salto a tirolina",
+            "categoria": "Cultura",
             "descripcion": "Cuenca es impresionante desde todos los ángulos, "
                 "pero pocos viajeros tienen la oportunidad de verlo desde el cielo. "
                 "Admira Cuenca desde una perspectiva completamente diferente de la doble tirolina urbana más larga de Europa.",
             "ubicacion": "Cuenca",
             "fecha": "03-10-2027",
             "hora": "17:00",
-            "estrellas": 6
+            "puntuacion": 6
         },
         {
             "id": 3,
             "nombre": "Tour en Tuk Tuk",
+            "categoria": "Cultura",
             "descripcion": "Debido a la ubicación del pueblo sus calles son muy inclinadas y "
                 "cuesta subir andando,utilizando el tuk tuk es una manera ecológica de hacer turismo "
                 "ya que es totalmente eléctrico,además de subir sin cansarte y "
@@ -35,7 +46,7 @@ PLANES = [
             "ubicacion": "Alcalá del Júcar",
             "fecha": "20-02-2027",
             "hora": "13:30",
-            "estrellas": 4
+            "puntuacion": 4
         }
     ]
 
@@ -45,10 +56,10 @@ def inicio(request):
 
     planes = PLANES
 
-    total_estrellas = 0
+    total_puntuacion = 0
     for plan in planes:
-        total_estrellas += plan["estrellas"]
-    media = total_estrellas/len(planes)
+        total_puntuacion += plan["puntuacion"]
+    media = total_puntuacion/len(planes)
 
     contexto = {
         "titulo": titulo,
@@ -67,3 +78,31 @@ def detalle(request, pk):
     if plan_encontrado is None:
         raise Http404("El plan solicitado no existe.")
     return render(request, 'juegos/detalle.html', {"plan": plan_encontrado})
+
+def categorias(request):
+    categorias_con_planes = []
+
+    for nombre_categoria in CATEGORIAS:
+        planes_de_categoria = [
+            plan for plan in PLANES if plan["categoria"] == nombre_categoria
+        ]
+        categorias_con_planes.append({
+            "nombre": nombre_categoria,
+            "planes": planes_de_categoria,
+        })
+
+    return render(
+        request,
+        "juegos/categorias.html",
+        {"categorias": categorias_con_planes},
+    )
+
+def catalogo(request):
+    contexto = {
+        "titulo": "Catálogo de planes",
+        "planes": PLANES,
+    }
+    return render(request, "juegos/catalogo.html", contexto)
+
+def zona_privada(request):
+    return render(request, "juegos/zona_privada.html", {"planes": PLANES})

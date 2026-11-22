@@ -7,29 +7,43 @@
         <link rel="stylesheet" href="{% static 'juegos/css/estilos_inicio.css' %}">
     </head>
     <body>
+        <nav>
+            <a href="{% url 'inicio' %}">Inicio</a>
+            <a href="{% url 'catalogo' %}">Catálogo</a>
+            <a href="{% url 'categorias' %}">Ver por categorías</a>
+            <a href="{% url 'zona_privada' %}">Zona privada</a>
+        </nav>
+
         <h1>{{ titulo }}</h1>
-        <p>{{ mensaje }}</p>
+
+        {% if user.is_authenticated %}
+            <p>¡Hola, {{ user.username }}! Descubre planes y organiza tus actividades.</p>
+        {% else %}
+            <p>{{ mensaje }} Inicia sesión para disfrutar de una experiencia personalizada.</p>
+        {% endif %}
+
+        <p><strong>Planes publicados:</strong> {{ planes|length }}</p>
 
         {% for plan in planes %}
             <article>
-                <h2 >{{ plan.nombre }}</h2>
-
+                <h2>{{ plan.nombre }}</h2>
                 <p>Ubicación: {{ plan.ubicacion }}</p>
-                
                 <p>Fecha: {{ plan.fecha }}</p>
 
                 {% if plan.estrellas >= 8 %}
-                    <p>Actividad popular</p>
+                    <p class="etiqueta-plan">Actividad popular</p>
                 {% elif plan.estrellas >= 5 %}
-                    <p>Actividad recomendada</p>
+                    <p class="etiqueta-plan">Actividad recomendada</p>
                 {% else %}
-                    <p>Descubre esta actividad</p>
+                    <p class="etiqueta-plan">Descubre esta actividad</p>
                 {% endif %}
 
                 <a href="{% url 'detalle' plan.id %}">Ver detalles</a>
             </article>
+        {% empty %}
+            <p>No hay planes disponibles por ahora.</p>
         {% endfor %}
 
-        <a>Puntuacion media: {{ media }}</a>
+        <p class="media-puntuacion">Puntuación media: {{ media }}</p>
     </body>
 </html>

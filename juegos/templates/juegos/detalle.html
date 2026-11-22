@@ -15,12 +15,12 @@
                 <p><strong>Fecha:</strong> {{ plan.fecha }}</p>
                 <p><strong>Hora:</strong> {{ plan.hora }}</p>
             </div>
-            <p class="valoracion"><strong>Valoración:</strong> {{ plan.estrellas }} / 10</p>
+            <p class="valoracion"><strong>Valoración:</strong> {{ plan.puntuacion }} / 10</p>
             <br>
             <h2>DESCRIPCIÓN</h2>
             <p>{{ plan.descripcion }}</p>
 
-            <a href="{% url 'inicio' %}">Volver</a>
+            <a class="volver" href="{% url 'inicio' %}">Volver</a>
         </main>
     </body>
 </html>

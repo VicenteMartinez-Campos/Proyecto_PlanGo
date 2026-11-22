@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es">
+    <head>
+        <meta charset="UTF-8">
+        <title>Categorías - Plan&Go</title>
+        {% load static %}
+        <link rel="stylesheet" href="{% static 'juegos/css/estilos_categorias.css' %}">
+    </head>
+    <body>
+        <a href="{% url 'inicio' %}" class="volver">Volver al inicio</a>
+
+        <h1>Categorías</h1>
+        <p class="subtitulo">Descubre planes organizados por temática.</p>
+
+        {% for categoria in categorias %}
+            <section class="bloque-categoria">
+                <h2>{{ categoria.nombre }}</h2>
+
+                {% for plan in categoria.planes %}
+                    <article class="tarjeta-plan">
+                        <h3>{{ plan.nombre }}</h3>
+                        <p>Ubicación: {{ plan.ubicacion }}</p>
+                        <p>Fecha: {{ plan.fecha }}</p>
+                        <a href="{% url 'detalle' plan.id %}" class="btn-detalle">Ver detalles</a>
+                    </article>
+                {% empty %}
+                    <p class="sin-planes">No hay planes en esta categoría todavía[cite: 2].</p>
+                {% endfor %}
+            </section>
+        {% endfor %}
+    </body>
+</html>

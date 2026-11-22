@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es">
+    <head>
+        <meta charset="UTF-8">
+        <title>Zona privada - Plan&Go</title>
+        {% load static %}
+        <link rel="stylesheet" href="{% static 'juegos/css/estilos_inicio.css' %}">
+    </head>
+    <body>
+        <a href="{% url 'inicio' %}">Volver al inicio</a>
+
+        <h1>Zona privada</h1>
+
+        {% if user.is_authenticated %}
+            <p>Hola, <strong>{{ user.username }}</strong>. Aquí tienes tus planes disponibles:</p>
+
+            {% for plan in planes %}
+                <article>
+                    <h2>{{ plan.nombre }}</h2>
+                    <p>Ubicación: {{ plan.ubicacion }}</p>
+                    <p>Fecha: {{ plan.fecha }}</p>
+                    <a href="{% url 'detalle' plan.id %}">Ver detalles</a>
+                </article>
+            {% empty %}
+                <p>No hay planes disponibles por ahora.</p>
+            {% endfor %}
+        {% else %}
+            <p>Debes iniciar sesión para ver esta sección.</p>
+            <a href="/admin/login/?next=/zona-privada/">Iniciar sesión</a>
+        {% endif %}
+    </body>
+</html>
