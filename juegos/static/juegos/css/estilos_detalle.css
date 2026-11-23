@@ -55,7 +55,6 @@ h2 {
     padding-top: 14px;
     border-top: 1px solid #e5e7eb;
     font-size: 0.95rem;
-    letter-spacing: 0.05em;
     color: #64748b;
 }
 
@@ -68,7 +67,6 @@ h2 {
     text-decoration: none;
     font-weight: 600;
     border-radius: 7px;
-    transition: background-color 0.2s ease;
 }
 
 .volver:hover {

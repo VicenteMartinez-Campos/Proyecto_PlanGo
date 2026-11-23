@@ -76,7 +76,7 @@ article p {
     color: #1d4ed8;
 }
 
-article a[href*="detalle"] {
+article a {
     display: inline-block;
     margin-top: 12px;
     padding: 8px 15px;
@@ -89,7 +89,7 @@ article a[href*="detalle"] {
     transition: background-color 0.2s ease;
 }
 
-article a[href*="detalle"]:hover {
+article a:hover {
     background-color: #1d4ed8;
 }
 

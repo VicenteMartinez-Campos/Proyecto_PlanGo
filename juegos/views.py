@@ -1,5 +1,7 @@
 from django.shortcuts import render, redirect
 from django.http import Http404
+from .forms import PlanesForm
+from .models import Planes
 
 CATEGORIAS = [
     "Cultura",
@@ -83,9 +85,10 @@ def categorias(request):
     categorias_con_planes = []
 
     for nombre_categoria in CATEGORIAS:
-        planes_de_categoria = [
-            plan for plan in PLANES if plan["categoria"] == nombre_categoria
-        ]
+        planes_de_categoria = []
+        for plan in PLANES:
+            if plan["categoria"] == nombre_categoria:
+                planes_de_categoria.append(plan)
         categorias_con_planes.append({
             "nombre": nombre_categoria,
             "planes": planes_de_categoria,
@@ -106,3 +109,34 @@ def catalogo(request):
 
 def zona_privada(request):
     return render(request, "juegos/zona_privada.html", {"planes": PLANES})
+
+def crear_plan(request):
+    if request.method == "POST":
+        form = PlanesForm(request.POST)
+        if form.is_valid():
+            datos = form.cleaned_data
+            nuevo_id = max((p["id"] for p in PLANES), default=0) + 1
+            nuevo_plan = {
+                "id": nuevo_id,
+                "nombre": datos["nombre"],
+                "categoria": datos["categoria"],
+                "ubicacion": datos["ubicacion"],
+                "fecha": datos["fecha"].strftime("%Y-%m-%d") if datos.get("fecha") else "",
+                "hora": datos["hora"].strftime("%H:%M") if datos.get("hora") else "",
+                "descripcion": datos["descripcion"],
+                "puntuacion": datos["puntuacion"],
+                "estrellas": datos["puntuacion"],
+            }
+            PLANES.append(nuevo_plan)
+            return redirect("inicio")
+    else:
+        form = PlanesForm()
+
+    return render(
+        request,
+        "juegos/crear_plan.html",
+        {
+            "titulo": "Crear plan",
+            "form": form,
+        },
+    )
