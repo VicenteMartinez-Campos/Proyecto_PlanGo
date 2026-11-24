@@ -5,6 +5,7 @@ from django.contrib.auth.forms import UserCreationForm
 from .forms import PlanesForm
 from .models import Planes
 
+# Array categorias que pueden pertenecer los planes.
 CATEGORIAS = [
     "Cultura",
     "Deporte",
@@ -13,6 +14,7 @@ CATEGORIAS = [
     "Videojuegos",
 ]
 
+# Array de planes.
 PLANES = [
         {
             "id": 1,
@@ -55,16 +57,19 @@ PLANES = [
     ]
 
 def inicio(request):
+    # Renderiza la página principal con los planes disponibles y su puntuación media.
     titulo = "Bienvenido a Plan&Go"
     mensaje = "Decubre nuestro catalogo de actividades. Inicia sesión para disfrutar de una experiencia personalizada."
 
     planes = PLANES
 
+    # Suma las puntuaciones de todos los planes para calcular la media general
     total_puntuacion = 0
     for plan in planes:
         total_puntuacion += plan["puntuacion"]
     media = total_puntuacion/len(planes)
 
+    # Datos enviados a la plantilla HTML
     contexto = {
         "titulo": titulo,
         "mensaje": mensaje,
@@ -75,27 +80,30 @@ def inicio(request):
 
 def detalle(request, pk):
     plan_encontrado = None
+    # Recorre los planes en memoria hasta encontrar el que coincida con pk
     for plan in PLANES:
         if plan["id"] == pk:
             plan_encontrado = plan
             break
+    # Si no existe ningún plan con ese id, devuelve una respuesta 404
     if plan_encontrado is None:
         raise Http404("El plan solicitado no existe.")
     return render(request, 'juegos/detalle.html', {"plan": plan_encontrado})
 
 def categorias(request):
     categorias_con_planes = []
-
+    # Recorre cada categoría definida para construir su lista de planes asociados
     for nombre_categoria in CATEGORIAS:
         planes_de_categoria = []
+        # Filtra los planes en memoria que pertenecen a la categoría actual
         for plan in PLANES:
             if plan["categoria"] == nombre_categoria:
                 planes_de_categoria.append(plan)
+        # Guarda la categoría junto con los planes encontrados para pasarlos a la plantilla
         categorias_con_planes.append({
             "nombre": nombre_categoria,
             "planes": planes_de_categoria,
         })
-
     return render(request, "juegos/categorias.html", {"categorias": categorias_con_planes})
 
 def catalogo(request):
@@ -109,10 +117,13 @@ def zona_privada(request):
     return render(request, "juegos/zona_privada.html", {"planes": PLANES})
 
 def crear_plan(request):
+    # Procesa los datos enviados al enviar el formulario
     if request.method == "POST":
         form = PlanesForm(request.POST)
+        # Solo se crea el plan si todas las validaciones del formulario pasan
         if form.is_valid():
             datos = form.cleaned_data
+            # Calcula un identificador incremental evitando colisiones con planes existentes
             nuevo_id = max((p["id"] for p in PLANES), default=0) + 1
             nuevo_plan = {
                 "id": nuevo_id,
@@ -126,10 +137,10 @@ def crear_plan(request):
                 "estrellas": datos["puntuacion"],
             }
             PLANES.append(nuevo_plan)
+            # Redirige a la pagina de inicio.
             return redirect("inicio")
     else:
         form = PlanesForm()
-
     return render(request, "juegos/crear_plan.html", {"titulo": "Crear plan", "form": form})
 
 def registro(request):
