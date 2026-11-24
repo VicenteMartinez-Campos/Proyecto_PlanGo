@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="es">
+    <head>
+        <meta charset="UTF-8">
+        <title>{{ titulo }} - Plan&Go</title>
+        {% load static %}
+        <link rel="stylesheet" href="{% static 'juegos/css/estilos_inicio.css' %}">
+    </head>
+    <body>
+        <a href="{% url 'inicio' %}">Volver al inicio</a>
+
+        <h1>{{ titulo }}</h1>
+
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit">Crear cuenta</button>
+        </form>
+    </body>
+</html>

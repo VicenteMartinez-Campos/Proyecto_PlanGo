@@ -7,4 +7,5 @@ urlpatterns = [
     path("catalogo/", views.catalogo, name="catalogo"),
     path("zona-privada/", views.zona_privada, name="zona_privada"),
     path("crear-plan/", views.crear_plan, name="crear_plan"),
+    path("registro/", views.registro, name="registro"),
 ]

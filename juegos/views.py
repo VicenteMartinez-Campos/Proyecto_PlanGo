@@ -1,5 +1,7 @@
 from django.shortcuts import render, redirect
 from django.http import Http404
+from django.contrib.auth import login
+from django.contrib.auth.forms import UserCreationForm
 from .forms import PlanesForm
 from .models import Planes
 
@@ -54,7 +56,7 @@ PLANES = [
 
 def inicio(request):
     titulo = "Bienvenido a Plan&Go"
-    mensaje = "Decubre nuestro catalogo de actividades."
+    mensaje = "Decubre nuestro catalogo de actividades. Inicia sesión para disfrutar de una experiencia personalizada."
 
     planes = PLANES
 
@@ -94,11 +96,7 @@ def categorias(request):
             "planes": planes_de_categoria,
         })
 
-    return render(
-        request,
-        "juegos/categorias.html",
-        {"categorias": categorias_con_planes},
-    )
+    return render(request, "juegos/categorias.html", {"categorias": categorias_con_planes})
 
 def catalogo(request):
     contexto = {
@@ -132,11 +130,16 @@ def crear_plan(request):
     else:
         form = PlanesForm()
 
-    return render(
-        request,
-        "juegos/crear_plan.html",
-        {
-            "titulo": "Crear plan",
-            "form": form,
-        },
-    )
+    return render(request, "juegos/crear_plan.html", {"titulo": "Crear plan", "form": form})
+
+def registro(request):
+    if request.method == "POST":
+        form = UserCreationForm(request.POST)
+        if form.is_valid():
+            usuario = form.save()
+            login(request, usuario)
+            return redirect("inicio")
+    else:
+        form = UserCreationForm()
+
+        return render(request, "juegos/registro.html", {"titulo": "Registrarse", "form": form})

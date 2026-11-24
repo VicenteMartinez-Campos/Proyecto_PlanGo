@@ -13,15 +13,11 @@
             <a href="{% url 'categorias' %}">Ver por categorías</a>
             <a href="{% url 'zona_privada' %}">Zona privada</a>
             <a href="{% url 'crear_plan' %}">Crear plan</a>
+            <a href="{% url 'registro' %}">Registrarse</a>
         </nav>
 
         <h1>{{ titulo }}</h1>
-
-        {% if user.is_authenticated %}
-            <p>¡Hola, {{ user.username }}! Descubre planes y organiza tus actividades.</p>
-        {% else %}
-            <p>{{ mensaje }} Inicia sesión para disfrutar de una experiencia personalizada.</p>
-        {% endif %}
+        <p>{{ mensaje }}</p>
 
         <p><strong>Planes publicados:</strong> {{ planes|length }}</p>
 
