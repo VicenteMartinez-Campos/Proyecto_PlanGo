@@ -11,9 +11,25 @@
 
         <h1>Iniciar sesión</h1>
 
+        <!-- Muestra el mensaje de error si las credenciales o campos no son válidos -->
+        {% if error %}
+            <p role="alert">{{ error }}</p>
+        {% endif %}
+
+        <!-- Envía los datos mediante POST a la vista actual -->
         <form method="post">
             {% csrf_token %}
-            {{ form.as_p }}
+
+            <div>
+                <label for="id_usuario">Usuario:</label>
+                <input type="text" id="id_usuario" name="usuario" required>
+            </div>
+
+            <div>
+                <label for="id_contrasena">Contraseña:</label>
+                <input type="password" id="id_contrasena" name="contrasena" required>
+            </div>
+
             <button type="submit">Entrar</button>
         </form>
 

@@ -6,7 +6,7 @@ class Planes(models.Model):
         ("Deporte", "Deporte"),
         ("Gastronomía", "Gastronomía"),
         ("Música", "Música"),
-        ("Videojuegos", "Videojuegos"),
+        ("Juegos", "Juegos"),
     ]
     id = models.IntegerField(primary_key=True)
     nombre = models.CharField(max_length=250)
