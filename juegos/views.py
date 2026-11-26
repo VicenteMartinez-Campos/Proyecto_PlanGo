@@ -1,7 +1,8 @@
 from django.shortcuts import render, redirect
-from django.http import Http404, HttpResponseNotAllowed, JsonResponse
-from django.views.decorators.csrf import csrf_exempt
 import json
+from django.http import Http404, JsonResponse
+from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.http import require_http_methods
 from django.contrib.auth import login
 from django.contrib.auth.forms import UserCreationForm
 from .forms import PlanesForm
@@ -190,26 +191,20 @@ def encontrar_plan(pk):
             return indice
     return None
 
-
+@require_http_methods(["GET"]) # Restringe los métodos HTTP que puede recibir la función
 def obtener_plan(request, pk):
-    # Obtiene y devuelve un plan por su id mediante una petición GET.
-    # Rechaza cualquier método distinto de GET
-    if request.method != "GET":
-        return HttpResponseNotAllowed(["GET"])
-
+    # Obtiene y devuelve un plan por su id mediante una petición GET
     indice = encontrar_plan(pk)
-    # Si no se encuentra el plan, lanza 404
+    # Si no se encuentra el plan, lanza el error 404
     if indice is None:
         raise Http404("El plan solicitado no existe.")
 
     return JsonResponse({"plan": PLANES[indice]}, status=200)
 
+@require_http_methods(["PUT"])
 @csrf_exempt  # Permite enviar PUT, PATCH o DELETE desde clientes o pruebas sin exigir token CSRF
 def cambiar_datos_plan(request, pk):
     # Cambia los datos de un plan
-    if request.method != "PUT":
-        return HttpResponseNotAllowed(["PUT"])
-
     indice = encontrar_plan(pk)
     if indice is None:
         raise Http404("El plan solicitado no existe.")
@@ -217,8 +212,8 @@ def cambiar_datos_plan(request, pk):
     # Intenta decodificar el cuerpo JSON enviado en la petición
     try:
         datos = json.loads(request.body.decode("utf-8"))
-    except (UnicodeDecodeError, json.JSONDecodeError):
-        return JsonResponse({"error": "JSON no válido."}, status=400)
+    except (ValueError, UnicodeDecodeError):
+        return JsonResponse({"error": "JSON inválido"}, status=400)
 
     # Verifica que estén los campos para reemplazar los datos
     campos_obligatorios = ["nombre", "categoria", "ubicacion", "puntuacion"]
@@ -226,7 +221,7 @@ def cambiar_datos_plan(request, pk):
         if campo not in datos:
             return JsonResponse({"error": f"Falta el campo '{campo}'."}, status=400)
 
-    # Valida que la puntuación sea entera y esté entre 0 y 10
+    # Valida que la puntuación este entre 0 y 10
     try:
         puntuacion = int(datos["puntuacion"])
         if not 0 <= puntuacion <= 10:
@@ -235,7 +230,7 @@ def cambiar_datos_plan(request, pk):
         return JsonResponse({"error": "La puntuación debe ser un número."}, status=400)
 
     # Construye el nuevo plan conservando el mismo id
-    plan_reemplazado = {
+    PLANES[indice] = {
         "id": pk,
         "nombre": str(datos["nombre"]).strip(),
         "categoria": str(datos["categoria"]).strip(),
@@ -245,59 +240,66 @@ def cambiar_datos_plan(request, pk):
         "descripcion": str(datos.get("descripcion", "")),
         "puntuacion": puntuacion,
     }
-    PLANES[indice] = plan_reemplazado
 
-    return JsonResponse({"mensaje": "Datos cambiados correctamente.", "plan": plan_reemplazado}, status=200)
+    return JsonResponse({"mensaje": "Datos cambiados correctamente.", "plan": PLANES[indice]}, status=200)
 
+@require_http_methods(["PATCH"])
 @csrf_exempt
 def actualizar_plan(request, pk):
     # Actualiza los datos de un plan
-    if request.method != "PATCH":
-        return HttpResponseNotAllowed(["PATCH"])
-
     indice = encontrar_plan(pk)
     if indice is None:
         raise Http404("El plan solicitado no existe.")
 
+    # Lee y decodifica el cuerpo JSON enviado en la petición
     try:
-        datos = json.loads(request.body.decode("utf-8"))
-    except (UnicodeDecodeError, json.JSONDecodeError):
-        return JsonResponse({"error": "JSON no válido."}, status=400)
+        data = json.loads(request.body.decode("utf-8"))
+    except (ValueError, UnicodeDecodeError):
+        return JsonResponse({"error": "JSON inválido"}, status=400)
 
-    if not isinstance(datos, dict) or not datos:
-        return JsonResponse({"error": "Envía al menos un campo para actualizar."}, status=400)
+    # Comprueba que el cuerpo sea un objeto JSON y no este vacío
+    if not isinstance(data, dict) or not data:
+        return JsonResponse({"error": "Debes enviar al menos un campo para actualizar"}, status=400)
 
-    plan = PLANES[indice]
+    plan_actual = PLANES[indice]
+    
+    # Combina los valores existentes del plan con los nuevos campos enviados en PATCH
+    campos_editables = ["nombre", "categoria", "ubicacion", "fecha", "hora", "descripcion", "puntuacion"]
+    datos_combinados = {
+        **{k: plan_actual.get(k) for k in campos_editables},
+        **data,
+    }
 
-    # Valida y actualiza puntuación si forma parte de los cambios
-    if "puntuacion" in datos:
-        try:
-            puntuacion = int(datos["puntuacion"])
-            if not 0 <= puntuacion <= 10:
-                return JsonResponse({"error": "La puntuación debe estar entre 0 y 10."}, status=400)
-            plan["puntuacion"] = puntuacion
-        except (ValueError, TypeError):
-            return JsonResponse({"error": "La puntuación debe ser un número."}, status=400)
+    # Valida la puntuación antes de guardar los cambios
+    try:
+        puntuacion = int(datos_combinados["puntuacion"])
+        if not 0 <= puntuacion <= 10:
+            return JsonResponse({"error": "La puntuación debe estar entre 0 y 10"}, status=400)
+    except (ValueError, TypeError):
+        return JsonResponse({"error": "La puntuación debe ser un número entero"}, status=400)
 
-    # Modifica únicamente las claves enviadas sin tocar el resto del diccionario
-    for campo in ["nombre", "categoria", "ubicacion", "fecha", "hora", "descripcion"]:
-        if campo in datos:
-            valor = datos[campo]
-            plan[campo] = str(valor).strip() if campo in ("nombre", "categoria", "ubicacion") else valor
+    PLANES[indice] = {
+        "id": pk,
+        "nombre": str(datos_combinados["nombre"]).strip(),
+        "categoria": str(datos_combinados["categoria"]).strip(),
+        "ubicacion": str(datos_combinados["ubicacion"]).strip(),
+        "fecha": str(datos_combinados.get("fecha", "")),
+        "hora": str(datos_combinados.get("hora", "")),
+        "descripcion": str(datos_combinados.get("descripcion", "")),
+        "puntuacion": puntuacion
+    }
 
-    return JsonResponse({"mensaje": "Plan actualizado parcialmente.", "plan": plan}, status=200)
+    return JsonResponse({"mensaje": "Plan actualizado parcialmente", "plan": PLANES[indice]}, status=200)
 
+@require_http_methods(["DELETE"])
 @csrf_exempt
 def eliminar_plan(request, pk):
     # Elimina un plan por su ID
-    if request.method != "DELETE":
-        return HttpResponseNotAllowed(["DELETE"])
-
     indice = encontrar_plan(pk)
     if indice is None:
         raise Http404("El plan solicitado no existe.")
 
-    # Extrae y borra el elemento de la lista
+    # Obtiene y borra el elemento de la lista
     plan_eliminado = PLANES.pop(indice)
 
-    return JsonResponse({"mensaje": "Plan eliminado correctamente.", "plan": plan_eliminado}, status=200)
+    return JsonResponse({"deleted": True, "plan": plan_eliminado}, status=200)
