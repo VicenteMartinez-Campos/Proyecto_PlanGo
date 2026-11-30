@@ -87,10 +87,10 @@ def inicio(request):
                 usuario_logueado = u
                 break
 
-    if usuario_logueado:
-        mensaje = f"¡Hola de nuevo, {usuario_logueado['nombre']}! Explora el catálogo o entra en tu zona privada."
-    elif usuario_actual:
-        mensaje = f"¡Hola, {usuario_actual}! Explora el catálogo o entra en tu zona privada."
+    nombre_usuario = usuario_logueado["nombre"] if usuario_logueado else usuario_actual
+
+    if nombre_usuario:
+        mensaje = f"¡Bienvenido, {nombre_usuario}! Explora los distintos planes que ofrecemos."
     else:
         mensaje = "Descubre nuestro catalogo de actividades. Inicia sesión para disfrutar de una experiencia personalizada."
 
@@ -155,9 +155,10 @@ def zona_privada(request):
 
     usuario_logueado = None
     for u in USUARIOS:
-        if (usuario_id is not None and u.get("id") == usuario_id) or (
-            usuario_actual and u.get("nombre") == usuario_actual
-        ):
+        if usuario_id is not None and u.get("id") == usuario_id:
+            usuario_logueado = u
+            break
+        if usuario_actual and u.get("nombre") == usuario_actual:
             usuario_logueado = u
             break
 
