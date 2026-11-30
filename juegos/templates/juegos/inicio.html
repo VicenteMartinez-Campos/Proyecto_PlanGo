@@ -8,12 +8,11 @@
     </head>
     <body>
         <nav>
-            <a href="{% url 'inicio' %}">Inicio</a>
+            <a href="{% url 'login' %}">Iniciar Sesión</a>
             <a href="{% url 'catalogo' %}">Catálogo</a>
             <a href="{% url 'categorias' %}">Ver por categorías</a>
             <a href="{% url 'zona_privada' %}">Zona privada</a>
             <a href="{% url 'crear_plan' %}">Crear plan</a>
-            <a href="{% url 'registro' %}">Registrarse</a>
         </nav>
 
         <h1>{{ titulo }}</h1>
@@ -27,9 +26,9 @@
                 <p>Ubicación: {{ plan.ubicacion }}</p>
                 <p>Fecha: {{ plan.fecha }}</p>
 
-                {% if plan.estrellas >= 8 %}
+                {% if plan.puntuacion >= 8 %}
                     <p class="etiqueta-plan">Actividad popular</p>
-                {% elif plan.estrellas >= 5 %}
+                {% elif plan.puntuacion >= 5 %}
                     <p class="etiqueta-plan">Actividad recomendada</p>
                 {% else %}
                     <p class="etiqueta-plan">Descubre esta actividad</p>

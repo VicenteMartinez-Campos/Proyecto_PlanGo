@@ -19,3 +19,11 @@ class Planes(models.Model):
 
     def __str__(self):
         return self.id
+
+class Usuarios(models.Model):
+    id = models.IntegerField(primary_key=True)
+    nombre = models.CharField(max_length=50)
+    password = models.CharField(max_length=8)
+
+    def __str__(self):
+        return self.id

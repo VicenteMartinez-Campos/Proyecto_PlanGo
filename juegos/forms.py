@@ -1,5 +1,5 @@
 from django import forms
-from .models import Planes
+from .models import Planes, Usuarios
 
 class PlanesForm(forms.ModelForm):
     # Formulario para crear planes.
@@ -21,3 +21,28 @@ class PlanesForm(forms.ModelForm):
         if not 0 <= puntuacion <= 10:
             raise forms.ValidationError("la puntuación debe estar entre 0 t 10.")
         return puntuacion
+
+class UsuariosForm(forms.ModelForm):
+    # Formulario para registrar a los usuarios
+    class Meta:
+        model = Usuarios
+        fields = ["nombre", "password"]
+        # Personaliza los controles HTML para mejorar la entrada de datos en el navegador
+        widgets = {
+            "nombre": forms.TextInput(attrs={"placeholder": "Introduce tu nombre"}),
+            "password": forms.PasswordInput(attrs={"placeholder": "Introduce tu contraseña"}),
+        }
+
+    def clean_nombre(self):
+        # Valida que el nombre no esté vacío
+        nombre = self.cleaned_data["nombre"].strip()
+        if not nombre:
+            raise forms.ValidationError("El nombre no puede estar vacío.")
+        return nombre
+
+    def clean_contrasena(self):
+        # Valida que la contraseña cumpla la longitud mínima
+        password = self.cleaned_data["password"]
+        if len(password) > 8:
+            raise forms.ValidationError("La contraseña debe ser menor o igual a 8 caracteres.")
+        return password

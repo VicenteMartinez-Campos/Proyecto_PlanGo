@@ -2,7 +2,7 @@
 <html lang="es">
     <head>
         <meta charset="UTF-8">
-        <title>Zona privada - Plan&Go</title>
+        <title>{ titulo }- Plan&Go</title>
         {% load static %}
         <link rel="stylesheet" href="{% static 'juegos/css/estilos_inicio.css' %}">
     </head>
@@ -11,7 +11,25 @@
 
         <h1>Zona privada</h1>
 
-        <p>Debes iniciar sesión para ver esta sección.</p>
-        <a href="{% url 'login' %}">Iniciar sesión</a>
+        {% if sesion_iniciada %}
+            <p>¡Hola, {{ usuario.nombre }}! Aquí tienes los detalles de tu sesión y el catálogo:</p>
+
+            <p><strong>ID de usuario:</strong> {{ usuario.id }}</p>
+            <p><strong>Nombre:</strong> {{ usuario.nombre }}</p>
+
+            <h2>Planes disponibles</h2>
+            {% if planes %}
+                <ul>
+                    {% for plan in planes %}
+                        <li>{{ plan.nombre }} — Puntuación: {{ plan.puntuacion }}</li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p>No hay planes disponibles en este momento.</p>
+            {% endif %}
+        {% else %}
+            <p>Debes iniciar sesión para ver esta sección.</p>
+            <a href="{% url 'login' %}">Iniciar sesión</a>
+        {% endif %}
     </body>
 </html>

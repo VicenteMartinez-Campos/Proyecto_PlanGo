@@ -5,15 +5,24 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
 from django.contrib.auth import login
 from django.contrib.auth.forms import UserCreationForm
-from .forms import PlanesForm
-from .models import Planes
+from .forms import PlanesForm, UsuariosForm
+from .models import Planes, Usuarios
 
-# Usuario de prueba para el login
-USUARIO = {
-    "Pablo321": "1234"
-}
+# Lista de usuarios registrados
+USUARIOS = [
+    {
+        "id": 1,
+        "nombre": "Pablo321",
+        "password": "12345"
+    },
+    {
+        "id": 2,
+        "nombre": "L0laL0l1t4",
+        "password": "112232"
+    },
+]
 
-# Array categorias que pueden pertenecer los planes.
+# Lista de las categorias de los planes
 CATEGORIAS = [
     "Cultura",
     "Deporte",
@@ -22,52 +31,68 @@ CATEGORIAS = [
     "Juegos",
 ]
 
-# Array de planes.
+# Lista de planes.
 PLANES = [
-        {
-            "id": 1,
-            "nombre": "Tour a pie",
-            "categoria": "Cultura",
-            "descripcion": "La guía de audio es un compañero móvil conveniente para explorar "
-                "la ciudad en un tiempo limitado. Esta ruta a través del histórico pueblo de Toledo "
-                "debería llevar entre dos y tres horas. Un mapa GPS te guiará, "
-                "destacando lugares de interés para observar, tiendas para visitar y delicias locales para probar en cafeterías cercanas.",
-            "ubicacion": "Toledo",
-            "fecha": "21-03-2027",
-            "hora": "13:30",
-            "puntuacion": 8
-        },
-        {
-            "id": 2,
-            "nombre": "Salto a tirolina",
-            "categoria": "Cultura",
-            "descripcion": "Cuenca es impresionante desde todos los ángulos, "
-                "pero pocos viajeros tienen la oportunidad de verlo desde el cielo. "
-                "Admira Cuenca desde una perspectiva completamente diferente de la doble tirolina urbana más larga de Europa.",
-            "ubicacion": "Cuenca",
-            "fecha": "03-10-2027",
-            "hora": "17:00",
-            "puntuacion": 6
-        },
-        {
-            "id": 3,
-            "nombre": "Tour en Tuk Tuk",
-            "categoria": "Cultura",
-            "descripcion": "Debido a la ubicación del pueblo sus calles son muy inclinadas y "
-                "cuesta subir andando,utilizando el tuk tuk es una manera ecológica de hacer turismo "
-                "ya que es totalmente eléctrico,además de subir sin cansarte y "
-                "poder ver unas vistas inmejorables durante el trayecto.",
-            "ubicacion": "Alcalá del Júcar",
-            "fecha": "20-02-2027",
-            "hora": "13:30",
-            "puntuacion": 4
-        }
-    ]
+    {
+        "id": 1,
+        "nombre": "Tour a pie",
+        "categoria": "Cultura",
+        "descripcion": "La guía de audio es un compañero móvil conveniente para explorar "
+            "la ciudad en un tiempo limitado. Esta ruta a través del histórico pueblo de Toledo "
+            "debería llevar entre dos y tres horas. Un mapa GPS te guiará, "
+            "destacando lugares de interés para observar, tiendas para visitar y delicias locales para probar en cafeterías cercanas.",
+        "ubicacion": "Toledo",
+        "fecha": "21-03-2027",
+        "hora": "13:30",
+        "puntuacion": 8
+    },
+    {
+        "id": 2,
+        "nombre": "Salto a tirolina",
+        "categoria": "Cultura",
+        "descripcion": "Cuenca es impresionante desde todos los ángulos, "
+            "pero pocos viajeros tienen la oportunidad de verlo desde el cielo. "
+            "Admira Cuenca desde una perspectiva completamente diferente de la doble tirolina urbana más larga de Europa.",
+        "ubicacion": "Cuenca",
+        "fecha": "03-10-2027",
+        "hora": "17:00",
+        "puntuacion": 6
+    },
+    {
+        "id": 3,
+        "nombre": "Tour en Tuk Tuk",
+        "categoria": "Cultura",
+        "descripcion": "Debido a la ubicación del pueblo sus calles son muy inclinadas y "
+            "cuesta subir andando,utilizando el tuk tuk es una manera ecológica de hacer turismo "
+            "ya que es totalmente eléctrico,además de subir sin cansarte y "
+            "poder ver unas vistas inmejorables durante el trayecto.",
+        "ubicacion": "Alcalá del Júcar",
+        "fecha": "20-02-2027",
+        "hora": "13:30",
+        "puntuacion": 4
+    }
+]
 
 def inicio(request):
     # Renderiza la página principal con los planes disponibles y su puntuación media.
     titulo = "Bienvenido a Plan&Go"
-    mensaje = "Decubre nuestro catalogo de actividades. Inicia sesión para disfrutar de una experiencia personalizada."
+    # Comprueba si hay un usuario autenticado en la sesión
+    usuario_id = request.session.get("usuario_id")
+    usuario_actual = request.session.get("usuario_actual")
+
+    usuario_logueado = None
+    if usuario_id is not None:
+        for u in USUARIOS:
+            if u.get("id") == usuario_id:
+                usuario_logueado = u
+                break
+
+    if usuario_logueado:
+        mensaje = f"¡Hola de nuevo, {usuario_logueado['nombre']}! Explora el catálogo o entra en tu zona privada."
+    elif usuario_actual:
+        mensaje = f"¡Hola, {usuario_actual}! Explora el catálogo o entra en tu zona privada."
+    else:
+        mensaje = "Descubre nuestro catalogo de actividades. Inicia sesión para disfrutar de una experiencia personalizada."
 
     planes = PLANES
 
@@ -82,13 +107,15 @@ def inicio(request):
         "titulo": titulo,
         "mensaje": mensaje,
         "planes": planes,
-        "media": media
+        "media": media,
+        "usuario_logueado": usuario_logueado,
+        "usuario_actual": usuario_actual,
     }
     return render(request, 'juegos/inicio.html', contexto)
 
 def detalle(request, pk):
     plan_encontrado = None
-    # Recorre los planes en memoria hasta encontrar el que coincida con pk
+    # Recorre la lista de planes hasta encontrar el id del plan
     for plan in PLANES:
         if plan["id"] == pk:
             plan_encontrado = plan
@@ -122,7 +149,33 @@ def catalogo(request):
     return render(request, "juegos/catalogo.html", contexto)
 
 def zona_privada(request):
-    return render(request, "juegos/zona_privada.html", {"planes": PLANES})
+    # Recupera los datos de sesión guardados al registrarse o iniciar sesión
+    usuario_id = request.session.get("usuario_id")
+    usuario_actual = request.session.get("usuario_actual")
+
+    usuario_logueado = None
+    for u in USUARIOS:
+        if (usuario_id is not None and u.get("id") == usuario_id) or (
+            usuario_actual and u.get("nombre") == usuario_actual
+        ):
+            usuario_logueado = u
+            break
+
+    sesion_iniciada = usuario_logueado is not None or bool(usuario_actual)
+
+    if sesion_iniciada and usuario_logueado is None:
+        usuario_logueado = {
+            "id": usuario_id,
+            "nombre": usuario_actual,
+        }
+
+    contexto = {
+        "titulo": "Zona Privada",
+        "planes": PLANES,
+        "usuario": usuario_logueado,
+        "sesion_iniciada": sesion_iniciada,
+    }
+    return render(request, "juegos/zona_privada.html", contexto)
 
 def crear_plan(request):
     # Procesa los datos enviados al enviar el formulario
@@ -153,15 +206,25 @@ def crear_plan(request):
 
 def registro(request):
     if request.method == "POST":
-        form = UserCreationForm(request.POST)
+        form = UsuariosForm(request.POST)
         if form.is_valid():
-            usuario = form.save()
-            login(request, usuario)
+            # Obtiene una nueva id para el usuario
+            nuevo_id = len(USUARIOS)+1
+            nuevo_usuario = {
+                "id": nuevo_id,
+                "nombre": form.cleaned_data["nombre"],
+                "password": form.cleaned_data["password"],
+            }
+            USUARIOS.append(nuevo_usuario)
+
+            # Guarda los datos del usuario cuando se registra
+            request.session["usuario_id"] = nuevo_usuario["id"]
+            request.session["usuario_nombre"] = nuevo_usuario["nombre"]
             return redirect("inicio")
     else:
-        form = UserCreationForm()
+        form = UsuariosForm()
 
-        return render(request, "juegos/registro.html", {"titulo": "Registrarse", "form": form})
+    return render(request, "juegos/registro.html", {"titulo": "Registro", "form": form})
 
 def login(request):
     error = None
@@ -173,12 +236,21 @@ def login(request):
         # Comprueba primero que ambos campos se han rellenado
         if not usuario or not contrasena:
             error = "Debes introducir usuario y contraseña."
-        elif usuario in USUARIO and USUARIO[usuario] == contrasena:
-            # Guarda el usuario activo en la sesión para recordarlo entre peticiones
-            request.session["usuario_actual"] = usuario
-            return redirect("inicio")
         else:
-            error = "Usuario o contraseña incorrectos."
+            # Busca al ususario en la lista
+            usuario_encontrado = None
+            for u in USUARIOS:
+                if u.get("nombre") == usuario and u.get("password") == contrasena:
+                    usuario_encontrado = u
+                    break
+
+            if usuario_encontrado is not None:
+                # Guarda los datos del usuario cuando inicia sesión
+                request.session["usuario_id"] = usuario_encontrado["id"]
+                request.session["usuario_actual"] = usuario_encontrado["nombre"]
+                return redirect("inicio")
+            else:
+                error = "Usuario o contraseña incorrectos."
 
     return render(
         request, "juegos/login.html", {"titulo": "Iniciar sesión", "error": error}
