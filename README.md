@@ -11,11 +11,21 @@ ofreciendo una experiencia personalizada según el estado de sesión y los datos
 ### -- Python 3 y Django
 ### -- HTML5, CSS3 y plantillas Django
 ### -- SQLite 3 y sistema de sesiones de Django (request.session)
+## Requisitos
+* Python 3.10 o superior
+* pip (gestor de paquetes de Python)
 ## Instalación y Ejecución
 * **Instalación:**
-  
+  git clone <URL_DEL_REPOSITORIO>
+  cd <NOMBRE_CARPETA_PROYECTO>
+  python -m venv .venv
+  .venv\Scripts\activate.ps1
+  pip install django
+  python manage.py migrate
 * **Ejecución:**
   Ejecuta python manage.py runserver en la terminal y por esta url en tu navegador: http://127.0.0.1:8000/
-## Requisitos
-
+## Uso
+1. Explora los planes destacados, el catálogo o las categorías desde el inicio.
+2. Crear nuevos planes en la página.
+3. Mostrar información del usuario si has iniciado sesión.
 ## Estructura
