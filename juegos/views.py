@@ -13,11 +13,15 @@ USUARIOS = [
     {
         "id": 1,
         "nombre": "Pablo321",
+        "fecha_nacimiento": "2012-06-21",
+        "genero": "Hombre",
         "password": "12345"
     },
     {
         "id": 2,
         "nombre": "L0laL0l1t4",
+        "fecha_nacimiento": "2003-11-06",
+        "genero": "Mujer",
         "password": "112232"
     },
 ]
@@ -151,23 +155,25 @@ def catalogo(request):
 def zona_privada(request):
     # Recupera los datos de sesión guardados al registrarse o iniciar sesión
     usuario_id = request.session.get("usuario_id")
-    usuario_actual = request.session.get("usuario_actual")
+    usuario_nombre = request.session.get("usuario_nombre")
 
     usuario_logueado = None
     for u in USUARIOS:
         if usuario_id is not None and u.get("id") == usuario_id:
             usuario_logueado = u
             break
-        if usuario_actual and u.get("nombre") == usuario_actual:
+        if usuario_nombre and u.get("nombre") == usuario_nombre:
             usuario_logueado = u
             break
 
-    sesion_iniciada = usuario_logueado is not None or bool(usuario_actual)
+    sesion_iniciada = usuario_logueado is not None or bool(usuario_nombre)
 
     if sesion_iniciada and usuario_logueado is None:
         usuario_logueado = {
             "id": usuario_id,
-            "nombre": usuario_actual,
+            "nombre": usuario_nombre,
+            "genero": None,
+            "fecha_nacimiento": None,
         }
 
     contexto = {
@@ -214,6 +220,8 @@ def registro(request):
             nuevo_usuario = {
                 "id": nuevo_id,
                 "nombre": form.cleaned_data["nombre"],
+                "fecha_nacimiento": form.cleaned_data["fecha_nacimiento"].isoformat(),
+                "genero": form.cleaned_data["genero"],
                 "password": form.cleaned_data["password"],
             }
             USUARIOS.append(nuevo_usuario)
@@ -256,6 +264,12 @@ def login(request):
     return render(
         request, "juegos/login.html", {"titulo": "Iniciar sesión", "error": error}
     )
+
+def cerrar_sesion(request):
+    request.session.pop("usuario_id", None)
+    request.session.pop("usuario_nombre", None)
+    request.session.pop("usuario_actual", None)
+    return redirect("inicio")
 
 def encontrar_plan(pk):
     # Busca un plan por su ID

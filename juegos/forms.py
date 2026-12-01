@@ -26,11 +26,12 @@ class UsuariosForm(forms.ModelForm):
     # Formulario para registrar a los usuarios
     class Meta:
         model = Usuarios
-        fields = ["nombre", "password"]
+        fields = ["nombre","fecha_nacimiento","genero", "password"]
         # Personaliza los controles HTML para mejorar la entrada de datos en el navegador
         widgets = {
             "nombre": forms.TextInput(attrs={"placeholder": "Introduce tu nombre"}),
-            "password": forms.PasswordInput(attrs={"placeholder": "Introduce tu contraseña"}),
+            "fecha_nacimiento": forms.DateInput(attrs={"type": "date"}),
+            "password": forms.PasswordInput(attrs={"placeholder": "Introduce tu contraseña", "max": 8}),
         }
 
     def clean_nombre(self):
@@ -40,9 +41,9 @@ class UsuariosForm(forms.ModelForm):
             raise forms.ValidationError("El nombre no puede estar vacío.")
         return nombre
 
-    def clean_contrasena(self):
+    def clean_password(self):
         # Valida que la contraseña cumpla la longitud mínima
         password = self.cleaned_data["password"]
-        if len(password) > 8:
-            raise forms.ValidationError("La contraseña debe ser menor o igual a 8 caracteres.")
+        if len(password) < 4:
+            raise forms.ValidationError("La contraseña debe ser mayor a 4 caracteres.")
         return password
