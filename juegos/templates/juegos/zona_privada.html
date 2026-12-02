@@ -12,10 +12,6 @@
         <h1>Zona privada</h1>
 
         {% if sesion_iniciada %}
-            <form method="post" action="{% url 'cerrar_sesion' %}">
-                {% csrf_token %}
-                <button class="cerrar" type="submit">Cerrar sesión</button>
-            </form>
             <p>¡Hola, {{ usuario.nombre }}!</p>
 
             <p><strong>Nombre:</strong> {{ usuario.nombre }}</p>
@@ -32,6 +28,10 @@
             {% else %}
                 <p>No hay planes disponibles en este momento.</p>
             {% endif %}
+            <form method="post" action="{% url 'cerrar_sesion' %}">
+                {% csrf_token %}
+                <button class="cerrar" type="submit">Cerrar sesión</button>
+            </form>
         {% else %}
             <p>Debes iniciar sesión para ver esta sección.</p>
             <a href="{% url 'login' %}">Iniciar sesión</a>
