@@ -16,16 +16,14 @@ ofreciendo una experiencia personalizada según el estado de sesión y los datos
 * pip (gestor de paquetes de Python)
 ## Instalación y Ejecución
 * **Instalación:**
-  git clone <URL_DEL_REPOSITORIO>
-  cd <NOMBRE_CARPETA_PROYECTO>
-  python -m venv .venv
-  .venv\Scripts\activate.ps1
-  pip install django
-  python manage.py migrate
+  - Clonas el repositorio a una carpeta: git clone <URL_DEL_REPOSITORIO>
+  - Creas un entorno virtual: python -m venv .venv
+  - Enciendes el entorno virtual: .venv\Scripts\activate.ps1
+  - Instalas django: pip install django
+  - Migras los cambios: python manage.py migrate
 * **Ejecución:**
-  Ejecuta python manage.py runserver en la terminal y por esta url en tu navegador: http://127.0.0.1:8000/
+  Ejecuta **python manage.py runserver** en la terminal y por esta url en tu navegador: http://127.0.0.1:8000/
 ## Uso
 1. Explora los planes destacados, el catálogo o las categorías desde el inicio.
 2. Crear nuevos planes en la página.
-3. Mostrar información del usuario si has iniciado sesión.
-## Estructura
+3. Mostrar la información del usuario si has iniciado sesión.
