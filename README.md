@@ -22,7 +22,7 @@ ofreciendo una experiencia personalizada según el estado de sesión y los datos
   - Instalas django: pip install django
   - Migras los cambios: python manage.py migrate
 * **Ejecución:**
-  Ejecuta **python manage.py runserver** en la terminal y por esta url en tu navegador: http://127.0.0.1:8000/
+  Ejecuta **python manage.py runserver** en la terminal y pon esta url en tu navegador: http://127.0.0.1:8000/
 ## Uso
 1. Explora los planes destacados, el catálogo o las categorías desde el inicio.
 2. Crear nuevos planes en la página.
