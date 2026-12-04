@@ -27,3 +27,12 @@ ofreciendo una experiencia personalizada según el estado de sesión y los datos
 1. Explora los planes destacados, el catálogo o las categorías desde el inicio.
 2. Crear nuevos planes en la página.
 3. Mostrar la información del usuario si has iniciado sesión.
+## Estructura
+proyecto/              # La carpeta del proyecto
+├── .venv/             # Entorno virtual
+├── config/            # La configuración general (settings.py, urls.py)
+├── juegos/            # App principal (models.py, forms.py, views.py, urls.py, templates/, static/)
+├── .gitignore
+├── db.sqlite3
+├── manage.py
+├── requirements.txt   # La lista de librerías

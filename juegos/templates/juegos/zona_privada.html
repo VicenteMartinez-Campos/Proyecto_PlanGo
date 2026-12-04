@@ -12,8 +12,6 @@
         <h1>Zona privada</h1>
 
         {% if sesion_iniciada %}
-            <p>¡Hola, {{ usuario.nombre }}!</p>
-
             <p><strong>Nombre:</strong> {{ usuario.nombre }}</p>
             <p><strong>Género:</strong> {{ usuario.genero|default:"No especificado" }}</p>
             <p><strong>Fecha de nacimiento:</strong> {{ usuario.fecha_nacimiento|default:"No especificada" }}</p>

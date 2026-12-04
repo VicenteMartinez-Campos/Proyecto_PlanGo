@@ -94,7 +94,7 @@ def inicio(request):
     nombre_usuario = usuario_logueado["nombre"] if usuario_logueado else usuario_actual
 
     if nombre_usuario:
-        mensaje = f"¡Bienvenido, {nombre_usuario}! Explora los distintos planes que ofrecemos."
+        mensaje = f"¡Bienvenido, {nombre_usuario}! Descubre nuevos planes para ti."
     else:
         mensaje = "Descubre nuestro catalogo de actividades. Inicia sesión para disfrutar de una experiencia personalizada."
 
