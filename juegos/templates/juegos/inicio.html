@@ -8,11 +8,15 @@
     </head>
     <body>
         <nav>
-            <a href="{% url 'login' %}">Iniciar Sesión</a>
+            {% if not sesion_iniciada %}
+                <a href="{% url 'login' %}">Iniciar Sesión</a>
+            {% endif %}
             <a href="{% url 'catalogo' %}">Catálogo</a>
             <a href="{% url 'categorias' %}">Ver por categorías</a>
             <a href="{% url 'zona_privada' %}">Zona privada</a>
-            <a href="{% url 'crear_plan' %}">Crear plan</a>
+            {% if sesion_iniciada %}
+                <a href="{% url 'crear_plan' %}">Crear plan</a>
+            {% endif %}
         </nav>
 
         <h1>{{ titulo }}</h1>

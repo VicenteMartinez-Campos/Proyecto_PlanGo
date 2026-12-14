@@ -127,6 +127,11 @@ def detalle(request, pk):
     # Si no existe ningún plan con ese id, devuelve una respuesta 404
     if plan_encontrado is None:
         raise Http404("El plan solicitado no existe.")
+    # La sesión guarda los cinco ultimos planes vistos
+    vistos = request.session.get("vistos_reciente", [])
+    vistos = [item for item in vistos if item != pk]
+    vistos.insert(0, pk)
+    request.session["vistos_reciente"]
     return render(request, 'juegos/detalle.html', {"plan": plan_encontrado})
 
 def categorias(request):
@@ -390,3 +395,17 @@ def eliminar_plan(request, pk):
     plan_eliminado = PLANES.pop(indice)
 
     return JsonResponse({"deleted": True, "plan": plan_eliminado}, status=200)
+
+@require_http_methods(["POST"])
+def alterar_favorito(request, pk):
+    indice = encontrar_plan(pk)
+    if indice is None:
+        raise Http404("El plan solicitado no existe.")
+    favoritos = request.session.get("favoritos", [])
+    pk_str = str(pk)
+    if pk_str in favoritos:
+        favoritos.remove(pk_str)
+    else:
+        favoritos.append(pk_str)
+    request.session["favoritos"] = favoritos
+    return redirect("inicio")
