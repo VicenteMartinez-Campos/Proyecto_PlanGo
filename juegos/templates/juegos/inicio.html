@@ -8,13 +8,13 @@
     </head>
     <body>
         <nav>
-            {% if not sesion_iniciada %}
+            {% if not usuario_logueado and not usuario_actual %}
                 <a href="{% url 'login' %}">Iniciar Sesión</a>
             {% endif %}
             <a href="{% url 'catalogo' %}">Catálogo</a>
             <a href="{% url 'categorias' %}">Ver por categorías</a>
             <a href="{% url 'zona_privada' %}">Zona privada</a>
-            {% if sesion_iniciada %}
+            {% if usuario_logueado and usuario_actual %}
                 <a href="{% url 'crear_plan' %}">Crear plan</a>
             {% endif %}
         </nav>

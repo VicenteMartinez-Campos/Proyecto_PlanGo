@@ -9,6 +9,41 @@
     </head>
     <body>
         <main>
+            <!--Poner como favorito-->
+            <form action="{% url 'alternar_favorito' plan.id %}" method="post">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                <button type="submit">
+                    {% if es_favorito %}
+                        Quitar de favoritos
+                    {% else %}
+                        Añadir a favoritos
+                    {% endif %}
+                </button>
+            </form>
+            <!--Muestra un mensaje si has quitado o añadido a favoritos un plan-->
+            {% if messages %}
+                <ul>
+                    {% for message in messages %}
+                        <li>{{ message }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+            
+            <!--Muestra los planes que has visto-->
+            {% if vistos_recientemente %}
+                <section>
+                    <h3>Vistos recientemente</h3>
+                    <ul>
+                        {% for visto in vistos_recientemente %}
+                            <li>
+                                <a href="{% url 'detalle' visto.id %}">{{ visto.nombre }}</a>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </section>
+            {% endif %}
+
             <h1>{{ plan.nombre }}</h1>
             <div class="horario">
                 <p><strong>Ubicación:</strong> {{ plan.ubicacion }}</p>    

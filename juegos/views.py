@@ -1,10 +1,10 @@
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 import json
+from django.contrib import messages
 from django.http import Http404, JsonResponse
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
-from django.contrib.auth import login
-from django.contrib.auth.forms import UserCreationForm
 from .forms import PlanesForm, UsuariosForm
 from .models import Planes, Usuarios
 
@@ -127,12 +127,15 @@ def detalle(request, pk):
     # Si no existe ningún plan con ese id, devuelve una respuesta 404
     if plan_encontrado is None:
         raise Http404("El plan solicitado no existe.")
+    
     # La sesión guarda los cinco ultimos planes vistos
-    vistos = request.session.get("vistos_reciente", [])
+    vistos = request.session.get("vistos_recientemente", [])
     vistos = [item for item in vistos if item != pk]
     vistos.insert(0, pk)
-    request.session["vistos_reciente"]
-    return render(request, 'juegos/detalle.html', {"plan": plan_encontrado})
+    request.session["vistos_recientemente"] = vistos[:5]
+    ids_previos = [item for item in request.session["vistos_recientemente"] if item != pk]
+    vistos_recientemente = [p for p in PLANES if p["id"] in ids_previos]
+    return render(request, 'juegos/detalle.html', {"plan": plan_encontrado, "vistos_recientemente": vistos_recientemente})
 
 def categorias(request):
     categorias_con_planes = []
@@ -397,7 +400,7 @@ def eliminar_plan(request, pk):
     return JsonResponse({"deleted": True, "plan": plan_eliminado}, status=200)
 
 @require_http_methods(["POST"])
-def alterar_favorito(request, pk):
+def alternar_favorito(request, pk):
     indice = encontrar_plan(pk)
     if indice is None:
         raise Http404("El plan solicitado no existe.")
@@ -405,7 +408,13 @@ def alterar_favorito(request, pk):
     pk_str = str(pk)
     if pk_str in favoritos:
         favoritos.remove(pk_str)
+        messages.info(request, "Quitado de favoritos.")
     else:
         favoritos.append(pk_str)
+        messages.success(request, "Añadido a favoritos.")
+
     request.session["favoritos"] = favoritos
+    destino = request.POST.get("next", "")
+    if destino and url_has_allowed_host_and_scheme(destino, allowed_hosts={request.get_host()}):
+        return redirect(destino)
     return redirect("inicio")
