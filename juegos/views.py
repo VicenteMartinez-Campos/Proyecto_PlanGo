@@ -105,6 +105,8 @@ def inicio(request):
     for plan in planes:
         total_puntuacion += plan["puntuacion"]
     media = total_puntuacion/len(planes)
+    # La media solo tendra dos decimales
+    media = round(media,2)
 
     # Datos enviados a la plantilla HTML
     contexto = {
@@ -154,9 +156,18 @@ def categorias(request):
     return render(request, "juegos/categorias.html", {"categorias": categorias_con_planes})
 
 def catalogo(request):
+    busqueda = request.GET.get("q", "")
+    if busqueda:
+        planes_encontrados = []
+        for plan in PLANES:
+            if busqueda.lower() in plan["nombre"].lower():
+                planes_encontrados.append(plan)
+    else:
+        planes_encontrados = PLANES
+   
     contexto = {
         "titulo": "Catálogo de planes",
-        "planes": PLANES,
+        "planes": planes_encontrados,
     }
     return render(request, "juegos/catalogo.html", contexto)
 
