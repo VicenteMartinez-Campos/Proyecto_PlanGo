@@ -10,10 +10,10 @@
     <body>
         <main>
             <!--Poner como favorito-->
-            <form action="{% url 'alternar_favorito' plan.id %}" method="post">
+            <form action="{% url 'alternar_favorito' plan.id %}" method="post" class="favorito-form">
                 {% csrf_token %}
                 <input type="hidden" name="next" value="{{ request.get_full_path }}">
-                <button type="submit">
+                <button class="favorito-boton" type="submit">
                     {% if es_favorito %}
                         Quitar de favoritos
                     {% else %}
