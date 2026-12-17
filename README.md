@@ -32,7 +32,7 @@ ofreciendo una experiencia personalizada según el estado de sesión y los datos
 proyecto/              # La carpeta del proyecto
 ├── .venv/             # Entorno virtual
 ├── config/            # La configuración general (settings.py, urls.py)
-├── juegos/            # App principal (models.py, forms.py, views.py, urls.py, templates/, static/)
+├── planes/            # App principal (models.py, forms.py, views.py, urls.py, templates/, static/)
 ├── .gitignore
 ├── db.sqlite3
 ├── manage.py

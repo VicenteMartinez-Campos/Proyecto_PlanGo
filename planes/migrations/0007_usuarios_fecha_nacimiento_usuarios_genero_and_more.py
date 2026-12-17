@@ -6,7 +6,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('juegos', '0006_usuarios'),
+        ('planes', '0006_usuarios'),
     ]
 
     operations = [

@@ -2,6 +2,9 @@ from django.shortcuts import render, redirect, get_object_or_404
 import json
 from django.contrib import messages
 from django.http import Http404, JsonResponse
+from django.contrib.auth import login, logout
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.forms import AuthenticationForm
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
@@ -117,7 +120,7 @@ def inicio(request):
         "usuario_logueado": usuario_logueado,
         "usuario_actual": usuario_actual,
     }
-    return render(request, 'juegos/inicio.html', contexto)
+    return render(request, 'planes/inicio.html', contexto)
 
 def detalle(request, pk):
     plan_encontrado = None
@@ -137,7 +140,7 @@ def detalle(request, pk):
     request.session["vistos_recientemente"] = vistos[:5]
     ids_previos = [item for item in request.session["vistos_recientemente"] if item != pk]
     vistos_recientemente = [p for p in PLANES if p["id"] in ids_previos]
-    return render(request, 'juegos/detalle.html', {"plan": plan_encontrado, "vistos_recientemente": vistos_recientemente})
+    return render(request, 'planes/detalle.html', {"plan": plan_encontrado, "vistos_recientemente": vistos_recientemente})
 
 def categorias(request):
     categorias_con_planes = []
@@ -153,7 +156,7 @@ def categorias(request):
             "nombre": nombre_categoria,
             "planes": planes_de_categoria,
         })
-    return render(request, "juegos/categorias.html", {"categorias": categorias_con_planes})
+    return render(request, "planes/categorias.html", {"categorias": categorias_con_planes})
 
 def catalogo(request):
     busqueda = request.GET.get("q", "")
@@ -169,7 +172,7 @@ def catalogo(request):
         "titulo": "Catálogo de planes",
         "planes": planes_encontrados,
     }
-    return render(request, "juegos/catalogo.html", contexto)
+    return render(request, "planes/catalogo.html", contexto)
 
 def zona_privada(request):
     # Recupera los datos de sesión guardados al registrarse o iniciar sesión
@@ -201,7 +204,7 @@ def zona_privada(request):
         "usuario": usuario_logueado,
         "sesion_iniciada": sesion_iniciada,
     }
-    return render(request, "juegos/zona_privada.html", contexto)
+    return render(request, "planes/zona_privada.html", contexto)
 
 def crear_plan(request):
     # Procesa los datos enviados al enviar el formulario
@@ -228,7 +231,7 @@ def crear_plan(request):
             return redirect("inicio")
     else:
         form = PlanesForm()
-    return render(request, "juegos/crear_plan.html", {"titulo": "Crear plan", "form": form})
+    return render(request, "planes/crear_plan.html", {"titulo": "Crear plan", "form": form})
 
 def registro(request):
     if request.method == "POST":
@@ -252,7 +255,7 @@ def registro(request):
     else:
         form = UsuariosForm()
 
-    return render(request, "juegos/registro.html", {"titulo": "Registro", "form": form})
+    return render(request, "planes/registro.html", {"titulo": "Registro", "form": form})
 
 def login(request):
     error = None
@@ -281,10 +284,25 @@ def login(request):
                 error = "Usuario o contraseña incorrectos."
 
     return render(
-        request, "juegos/login.html", {"titulo": "Iniciar sesión", "error": error}
+        request, "planes/login.html", {"titulo": "Iniciar sesión", "error": error}
     )
 
+def login_view(request):
+  if request.method == "POST":
+    form = AuthenticationForm(request, data=request.POST)
+    if form.is_valid():
+      login(request, form.get_user())
+      next_url = (request.GET.get("next") or request.POST.get("next", ""))
+      if next_url and url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}):
+        return redirect(next_url)
+      return redirect("inicio")
+  else:
+    form = AuthenticationForm(request)
+  return render(request, "planes/login.html", {"form": form})
+
+@require_http_methods(["POST"])
 def cerrar_sesion(request):
+    logout(request)
     request.session.pop("usuario_id", None)
     request.session.pop("usuario_nombre", None)
     request.session.pop("usuario_actual", None)
